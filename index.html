@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#378ADD">
+  <meta name="description" content="Gerenciador de Projetos - Organize seus trabalhos e clientes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Gerenciador de Projetos</title>
+  <style>
+    :root {
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f5f5f5;
+      --color-background-tertiary: #fafafa;
+      --color-background-info: #e6f1fb;
+      --color-background-danger: #fcebeb;
+      --color-background-success: #eaf3de;
+      --color-background-warning: #faeeda;
+      --color-text-primary: #1a1a1a;
+      --color-text-secondary: #666666;
+      --color-text-tertiary: #999999;
+      --color-text-info: #185fa5;
+      --color-text-danger: #a32d2d;
+      --color-text-success: #3b6d11;
+      --color-text-warning: #854f0b;
+      --color-border-tertiary: rgba(0, 0, 0, 0.15);
+      --color-border-secondary: rgba(0, 0, 0, 0.3);
+      --color-border-primary: rgba(0, 0, 0, 0.4);
+      --color-border-info: #85b7eb;
+      --color-border-danger: #f09595;
+      --color-border-success: #97c459;
+      --color-border-warning: #ef9f27;
+      --border-radius-md: 8px;
+      --border-radius-lg: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background-primary: #1a1a1a;
+        --color-background-secondary: #2a2a2a;
+        --color-background-tertiary: #0a0a0a;
+        --color-background-info: #0c447c;
+        --color-background-danger: #791f1f;
+        --color-background-success: #27500a;
+        --color-background-warning: #633806;
+        --color-text-primary: #ffffff;
+        --color-text-secondary: #b0b0b0;
+        --color-text-tertiary: #808080;
+        --color-text-info: #b5d4f4;
+        --color-text-danger: #f7c1c1;
+        --color-text-success: #c0dd97;
+        --color-text-warning: #fac775;
+        --color-border-tertiary: rgba(255, 255, 255, 0.15);
+        --color-border-secondary: rgba(255, 255, 255, 0.3);
+        --color-border-primary: rgba(255, 255, 255, 0.4);
+        --color-border-info: #378add;
+        --color-border-danger: #e24b4a;
+        --color-border-success: #639922;
+        --color-border-warning: #ba7517;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      margin: 0;
+      padding: 20px;
+      background: var(--color-background-tertiary);
+      color: var(--color-text-primary);
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    h1, h2, h3 {
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    h1 { font-size: 22px; }
+    h2 { font-size: 18px; }
+    h3 { font-size: 16px; }
+
+    button {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      padding: 8px 16px;
+      border: 0.5px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-md);
+      background: transparent;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    button:hover {
+      background: var(--color-background-secondary);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      padding: 8px 12px;
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-md);
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+      width: 100%;
+    }
+
+    input[type="text"]:hover,
+    input[type="number"]:hover,
+    input[type="date"]:hover,
+    select:hover,
+    textarea:hover {
+      border-color: var(--color-border-secondary);
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--color-border-info);
+      box-shadow: 0 0 0 3px var(--color-background-info);
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    input[type="radio"] {
+      cursor: pointer;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: var(--color-background-primary);
+      border-radius: var(--border-radius-lg);
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .install-prompt {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--color-background-info);
+      color: var(--color-text-info);
+      padding: 12px 20px;
+      border-radius: var(--border-radius-lg);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 2000;
+      max-width: 90%;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+
+      .header-buttons {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .header-buttons button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 12px;">
+      <h1 style="margin: 0;">Gerenciador de Projetos</h1>
+      <div class="header-buttons" style="display: flex; gap: 8px;">
+        <button onclick="exportToExcel()">📊 Excel</button>
+        <button onclick="exportToPDF()">📄 PDF</button>
+        <button onclick="showNewProjectForm()" style="background: var(--color-background-info); color: var(--color-text-info); border-color: var(--color-border-info);">+ Novo</button>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; margin-bottom: 1.5rem; border-bottom: 0.5px solid var(--color-border-tertiary); overflow-x: auto;">
+      <button onclick="switchTab('dashboard')" id="tab-dashboard" style="padding: 8px 16px; border: none; background: transparent; border-bottom: 2px solid var(--color-border-info); font-weight: 500; white-space: nowrap;">Dashboard</button>
+      <button onclick="switchTab('projects')" id="tab-projects" style="padding: 8px 16px; border: none; background: transparent; border-bottom: 2px solid transparent; white-space: nowrap;">Projetos</button>
+      <button onclick="switchTab('analytics')" id="tab-analytics" style="padding: 8px 16px; border: none; background: transparent; border-bottom: 2px solid transparent; white-space: nowrap;">Análises</button>
+      <button onclick="switchTab('alerts')" id="tab-alerts" style="padding: 8px 16px; border: none; background: transparent; border-bottom: 2px solid transparent; position: relative; white-space: nowrap;">
+        Lembretes
+        <span id="alertBadge" class="badge" style="display: none; position: absolute; top: 4px; right: 4px; background: var(--color-background-danger); color: var(--color-text-danger);"></span>
+      </button>
+    </div>
+
+    <div id="dashboardTab"></div>
+    <div id="projectsTab" style="display: none;"></div>
+    <div id="analyticsTab" style="display: none;"></div>
+    <div id="alertsTab" style="display: none;"></div>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div id="installPrompt" class="install-prompt">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+      <span>📱 Instalar como app?</span>
+      <div style="display: flex; gap: 8px;">
+        <button onclick="installApp()" style="background: var(--color-background-primary); color: var(--color-text-info); padding: 6px 12px; font-size: 13px;">Instalar</button>
+        <button onclick="dismissInstall()" style="padding: 6px 12px; font-size: 13px;">Agora não</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script>
+    let projects = [];
+    let activities = [];
+    let currentTab = 'dashboard';
+    let charts = {};
+    let deferredPrompt;
+
+    const categories = ['Design', 'Ilustração', 'Vídeo/Animação', 'Diagramação'];
+
+    // PWA Install Prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installPrompt').style.display = 'block';
+    });
+
+    function installApp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choiceResult) => {
+          deferredPrompt = null;
+          document.getElementById('installPrompt').style.display = 'none';
+        });
+      }
+    }
+
+    function dismissInstall() {
+      document.getElementById('installPrompt').style.display = 'none';
+    }
+
+    // Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed'));
+    }
+
+    function loadData() {
+      const stored = localStorage.getItem('projects-data-v2');
+      if (stored) {
+        projects = JSON.parse(stored);
+      }
+      
+      const storedActivities = localStorage.getItem('activities-data');
+      if (storedActivities) {
+        activities = JSON.parse(storedActivities);
+      }
+      
+      render();
+    }
+
+    function saveData() {
+      localStorage.setItem('projects-data-v2', JSON.stringify(projects));
+      localStorage.setItem('activities-data', JSON.stringify(activities));
+    }
+
+    function addActivity(type, projectId, description) {
+      activities.push({
+        id: Date.now(),
+        type,
+        projectId,
+        description,
+        timestamp: new Date().toISOString()
+      });
+      saveData();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['dashboard', 'projects', 'analytics', 'alerts'].forEach(t => {
+        document.getElementById(`tab-${t}`).style.borderBottom = t === tab ? '2px solid var(--color-border-info)' : '2px solid transparent';
+        document.getElementById(`tab-${t}`).style.fontWeight = t === tab ? '500' : '400';
+        document.getElementById(`${t}Tab`).style.display = t === tab ? 'block' : 'none';
+      });
+      render();
+    }
+
+    function getProjectStatus(project) {
+      if (project.completed) return 'concluido';
+      if (project.paymentReceived >= project.projectValue) return 'concluido';
+      const today = new Date().toISOString().split('T')[0];
+      if (project.deliveryDate < today && project.paymentReceived < project.projectValue) return 'atrasado';
+      if (project.paymentReceived > 0 && project.paymentReceived < project.projectValue) return 'aguardando';
+      return 'andamento';
+    }
+
+    function getAlerts() {
+      const alerts = [];
+      const today = new Date();
+      
+      projects.forEach(project => {
+        if (project.completed || project.paymentReceived >= project.projectValue) return;
+        
+        const deliveryDate = new Date(project.deliveryDate + 'T00:00:00');
+        const daysUntil = Math.ceil((deliveryDate - today) / (1000 * 60 * 60 * 24));
+        
+        if (daysUntil < 0) {
+          alerts.push({
+            type: 'danger',
+            project: project,
+            message: `Projeto "${project.projectName}" está ${Math.abs(daysUntil)} dias atrasado`,
+            action: 'Revisar prazo'
+          });
+        } else if (daysUntil <= 3 && daysUntil >= 0) {
+          alerts.push({
+            type: 'warning',
+            project: project,
+            message: `Entrega do projeto "${project.projectName}" em ${daysUntil} dias`,
+            action: 'Ver projeto'
+          });
+        }
+        
+        if (project.needsInvoice === 'sim' && !project.invoiceSent && project.paymentReceived === 0) {
+          alerts.push({
+            type: 'info',
+            project: project,
+            message: `Nota fiscal pendente para "${project.clientName}"`,
+            action: 'Marcar como enviada'
+          });
+        }
+        
+        if (project.paymentReceived > 0 && project.paymentReceived < project.projectValue) {
+          const pending = project.projectValue - project.paymentReceived;
+          alerts.push({
+            type: 'warning',
+            project: project,
+            message: `Pagamento parcial pendente de R$ ${pending.toFixed(2)} para "${project.clientName}"`,
+            action: 'Adicionar pagamento'
+          });
+        }
+      });
+      
+      return alerts;
+    }
+
+    function renderDashboard() {
+      const total = projects.reduce((sum, p) => sum + p.projectValue, 0);
+      const received = projects.reduce((sum, p) => sum + (p.paymentReceived || 0), 0);
+      const pending = total - received;
+      const activeCount = projects.filter(p => getProjectStatus(p) === 'andamento').length;
+      const overdueCount = projects.filter(p => getProjectStatus(p) === 'atrasado').length;
+      
+      const alerts = getAlerts();
+      const alertBadge = document.getElementById('alertBadge');
+      if (alerts.length > 0) {
+        alertBadge.style.display = 'block';
+        alertBadge.textContent = alerts.length;
+      } else {
+        alertBadge.style.display = 'none';
+      }
+
+      document.getElementById('dashboardTab').innerHTML = `
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 1.5rem;">
+          <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem;">
+            <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 4px;">Total em projetos</p>
+            <p style="font-size: 24px; font-weight: 500; margin: 0;">R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
+          </div>
+          <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem;">
+            <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 4px;">Recebido</p>
+            <p style="font-size: 24px; font-weight: 500; margin: 0; color: var(--color-text-success);">R$ ${received.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
+          </div>
+          <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem;">
+            <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 4px;">A receber</p>
+            <p style="font-size: 24px; font-weight: 500; margin: 0; color: var(--color-text-warning);">R$ ${pending.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
+          </div>
+          <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem;">
+            <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 4px;">Em andamento</p>
+            <p style="font-size: 24px; font-weight: 500; margin: 0;">${activeCount}</p>
+          </div>
+          <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem;">
+            <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 4px;">Atrasados</p>
+            <p style="font-size: 24px; font-weight: 500; margin: 0; color: var(--color-text-danger);">${overdueCount}</p>
+          </div>
+          <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem;">
+            <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 4px;">Total de projetos</p>
+            <p style="font-size: 24px; font-weight: 500; margin: 0;">${projects.length}</p>
+          </div>
+        </div>
+
+        ${alerts.length > 0 ? `
+          <div style="background: var(--color-background-warning); border-radius: var(--border-radius-lg); padding: 1rem; margin-bottom: 1.5rem;">
+            <p style="font-weight: 500; margin: 0 0 8px; color: var(--color-text-warning);">⚠️ Você tem ${alerts.length} alerta${alerts.length > 1 ? 's' : ''} pendente${alerts.length > 1 ? 's' : ''}</p>
+            <button onclick="switchTab('alerts')" style="padding: 6px 12px; font-size: 13px;">Ver todos os alertas</button>
+          </div>
+        ` : ''}
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 1.5rem;">
+          <div>
+            <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1rem;">Status financeiro</h2>
+            <div style="position: relative; height: 250px;">
+              <canvas id="financialChart"></canvas>
+            </div>
+          </div>
+          <div>
+            <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1rem;">Projetos por categoria</h2>
+            <div style="position: relative; height: 250px;">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1rem;">Atividades recentes</h2>
+          <div style="background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 1rem;">
+            ${activities.slice(-10).reverse().map(activity => {
+              const project = projects.find(p => p.id === activity.projectId);
+              const date = new Date(activity.timestamp);
+              return `
+                <div style="padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                  <div style="flex: 1; min-width: 200px;">
+                    <p style="font-size: 14px; margin: 0;">${activity.description}</p>
+                    <p style="font-size: 12px; color: var(--color-text-secondary); margin: 2px 0 0;">${project ? project.clientName : 'Projeto removido'}</p>
+                  </div>
+                  <p style="font-size: 12px; color: var(--color-text-secondary); margin: 0; white-space: nowrap;">${date.toLocaleDateString('pt-BR')} ${date.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}</p>
+                </div>
+              `;
+            }).join('') || '<p style="text-align: center; color: var(--color-text-secondary); padding: 1rem;">Nenhuma atividade registrada</p>'}
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        if (charts.financial) charts.financial.destroy();
+        if (charts.category) charts.category.destroy();
+
+        charts.financial = new Chart(document.getElementById('financialChart'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Recebido', 'A receber'],
+            datasets: [{
+              data: [received, pending],
+              backgroundColor: ['#639922', '#BA7517'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    const value = context.parsed;
+                    const total = received + pending;
+                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                    return `R$ ${value.toLocaleString('pt-BR', {minimumFractionDigits: 2})} (${percentage}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+
+        const categoryCounts = {};
+        categories.forEach(cat => categoryCounts[cat] = 0);
+        projects.forEach(p => {
+          if (categoryCounts[p.category] !== undefined) categoryCounts[p.category]++;
+        });
+
+        charts.category = new Chart(document.getElementById('categoryChart'), {
+          type: 'bar',
+          data: {
+            labels: categories,
+            datasets: [{
+              data: categories.map(cat => categoryCounts[cat]),
+              backgroundColor: '#378ADD',
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1 }
+              }
+            }
+          }
+        });
+      }, 100);
+    }
+
+    function renderProjects() {
+      document.getElementById('projectsTab').innerHTML = `
+        <div style="display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap;">
+          <select id="filterStatus" onchange="render()" style="padding: 6px 12px; font-size: 14px; min-width: 150px;">
+            <option value="todos">Todos os status</option>
+            <option value="andamento">Em andamento</option>
+            <option value="concluido">Concluídos</option>
+            <option value="atrasado">Atrasados</option>
+            <option value="aguardando">Aguardando pagamento</option>
+          </select>
+          <select id="filterCategory" onchange="render()" style="padding: 6px 12px; font-size: 14px; min-width: 150px;">
+            <option value="todas">Todas as categorias</option>
+            ${categories.map(cat => `<option value="${cat}">${cat}</option>`).join('')}
+          </select>
+          <input type="text" id="searchClient" placeholder="Buscar cliente..." oninput="render()" style="padding: 6px 12px; font-size: 14px; flex: 1; min-width: 200px;">
+        </div>
+        <div id="projectsList"></div>
+      `;
+
+      const filterStatus = document.getElementById('filterStatus')?.value || 'todos';
+      const filterCategory = document.getElementById('filterCategory')?.value || 'todas';
+      const searchTerm = document.getElementById('searchClient')?.value.toLowerCase() || '';
+
+      let filtered = projects;
+      if (filterStatus !== 'todos') {
+        filtered = filtered.filter(p => getProjectStatus(p) === filterStatus);
+      }
+      if (filterCategory !== 'todas') {
+        filtered = filtered.filter(p => p.category === filterCategory);
+      }
+      if (searchTerm) {
+        filtered = filtered.filter(p => 
+          p.clientName.toLowerCase().includes(searchTerm) || 
+          p.projectName.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      const sorted = filtered.sort((a, b) => new Date(a.deliveryDate) - new Date(b.deliveryDate));
+
+      document.getElementById('projectsList').innerHTML = sorted.length === 0 
+        ? '<p style="text-align: center; color: var(--color-text-secondary); padding: 2rem;">Nenhum projeto encontrado</p>'
+        : sorted.map(project => {
+            const status = getProjectStatus(project);
+            const statusColors = {
+              andamento: { bg: 'var(--color-background-info)', text: 'var(--color-text-info)', label: 'Em andamento' },
+              concluido: { bg: 'var(--color-background-success)', text: 'var(--color-text-success)', label: 'Concluído' },
+              atrasado: { bg: 'var(--color-background-danger)', text: 'var(--color-text-danger)', label: 'Atrasado' },
+              aguardando: { bg: 'var(--color-background-warning)', text: 'var(--color-text-warning)', label: 'Aguardando pagamento' }
+            };
+            const statusStyle = statusColors[status];
+            
+            const daysUntil = Math.ceil((new Date(project.deliveryDate) - new Date()) / (1000 * 60 * 60 * 24));
+            const dateWarning = daysUntil <= 3 && daysUntil >= 0 && status === 'andamento';
+            
+            const paymentPercentage = ((project.paymentReceived / project.projectValue) * 100).toFixed(0);
+
+            return `
+              <div style="background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 1rem 1.25rem; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px; flex-wrap: wrap; gap: 12px;">
+                  <div style="flex: 1; min-width: 200px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
+                      <h3 style="font-size: 16px; font-weight: 500; margin: 0;">${project.clientName}</h3>
+                      <span style="background: ${statusStyle.bg}; color: ${statusStyle.text}; font-size: 12px; padding: 4px 8px; border-radius: var(--border-radius-md);">${statusStyle.label}</span>
+                      <span style="background: var(--color-background-secondary); color: var(--color-text-secondary); font-size: 12px; padding: 4px 8px; border-radius: var(--border-radius-md);">${project.category}</span>
+                    </div>
+                    <p style="font-size: 14px; color: var(--color-text-secondary); margin: 0;">${project.projectName}</p>
+                    ${project.notes ? `<p style="font-size: 13px; color: var(--color-text-secondary); margin: 4px 0 0; font-style: italic;">📝 ${project.notes}</p>` : ''}
+                  </div>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button onclick="showProjectDetails(${project.id})" style="padding: 6px 12px; font-size: 13px;">Ver</button>
+                    <button onclick="editProject(${project.id})" style="padding: 6px 12px; font-size: 13px;">Editar</button>
+                    <button onclick="deleteProject(${project.id})" style="padding: 6px 12px; font-size: 13px; color: var(--color-text-danger);">Excluir</button>
+                  </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; padding-top: 12px; border-top: 0.5px solid var(--color-border-tertiary);">
+                  <div>
+                    <p style="font-size: 12px; color: var(--color-text-secondary); margin: 0 0 2px;">Valor total</p>
+                    <p style="font-size: 15px; font-weight: 500; margin: 0;">R$ ${project.projectValue.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
+                  </div>
+                  
+                  <div>
+                    <p style="font-size: 12px; color: var(--color-text-secondary); margin: 0 0 2px;">Recebido</p>
+                    <p style="font-size: 15px; font-weight: 500; margin: 0; color: var(--color-text-success);">R$ ${project.paymentReceived.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
+                    <div style="background: var(--color-background-secondary); height: 4px; border-radius: 2px; margin-top: 4px; overflow: hidden;">
+                      <div style="background: var(--color-background-success); height: 100%; width: ${paymentPercentage}%;"></div>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <p style="font-size: 12px; color: var(--color-text-secondary); margin: 0 0 2px;">Entrega</p>
+                    <p style="font-size: 15px; font-weight: 500; margin: 0; ${dateWarning ? 'color: var(--color-text-warning);' : ''}">${new Date(project.deliveryDate + 'T00:00:00').toLocaleDateString('pt-BR')}</p>
+                    ${dateWarning ? `<p style="font-size: 11px; color: var(--color-text-warning); margin: 2px 0 0;">Faltam ${daysUntil} dias</p>` : ''}
+                  </div>
+                  
+                  <div>
+                    <p style="font-size: 12px; color: var(--color-text-secondary); margin: 0 0 4px;">Nota fiscal</p>
+                    <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer;">
+                      <input type="checkbox" ${project.needsInvoice === 'nao' ? 'disabled' : ''} ${project.invoiceSent ? 'checked' : ''} onchange="toggleInvoice(${project.id})">
+                      ${project.needsInvoice === 'sim' ? (project.invoiceSent ? 'Enviada' : 'Não enviada') : 'Não precisa'}
+                    </label>
+                  </div>
+                </div>
+                
+                <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                  ${status !== 'concluido' ? `
+                    <button onclick="markAsCompleted(${project.id})" style="padding: 6px 12px; font-size: 13px; background: var(--color-background-success); color: var(--color-text-success); border-color: var(--color-border-success);">✓ Marcar como concluído</button>
+                  ` : ''}
+                  <button onclick="addPayment(${project.id})" style="padding: 6px 12px; font-size: 13px;">+ Adicionar pagamento</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+    }
+
+    function markAsCompleted(id) {
+      const project = projects.find(p => p.id === id);
+      if (!project) return;
+
+      if (confirm(`Marcar o projeto "${project.projectName}" como concluído?`)) {
+        project.completed = true;
+        addActivity('complete', id, `Projeto marcado como concluído`);
+        saveData();
+        render();
+      }
+    }
+
+    function renderAnalytics() {
+      const monthlyData = {};
+      const now = new Date();
+      
+      for (let i = 5; i >= 0; i--) {
+        const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        monthlyData[key] = { received: 0, total: 0, count: 0 };
+      }
+
+      projects.forEach(project => {
+        const deliveryDate = new Date(project.deliveryDate + 'T00:00:00');
+        const key = `${deliveryDate.getFullYear()}-${String(deliveryDate.getMonth() + 1).padStart(2, '0')}`;
+        if (monthlyData[key]) {
+          monthlyData[key].total += project.projectValue;
+          monthlyData[key].received += project.paymentReceived || 0;
+          monthlyData[key].count++;
+        }
+      });
+
+      const labels = Object.keys(monthlyData).map(key => {
+        const [year, month] = key.split('-');
+        return new Date(year, parseInt(month) - 1).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+      });
+
+      document.getElementById('analyticsTab').innerHTML = `
+        <div style="margin-bottom: 1.5rem;">
+          <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1rem;">Receita nos últimos 6 meses</h2>
+          <div style="position: relative; height: 300px;">
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1rem;">Projetos por mês</h2>
+          <div style="position: relative; height: 300px;">
+            <canvas id="projectsChart"></canvas>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+          <div>
+            <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1rem;">Top clientes por valor</h2>
+            <div style="background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 1rem;">
+              ${getTopClients().map((client, index) => `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 14px; font-weight: 500; color: var(--color-text-secondary);">${index + 1}.</span>
+                    <span style="font-size: 14px;">${client.name}</span>
+                  </div>
+                  <span style="font-size: 14px; font-weight: 500;">R$ ${client.total.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1rem;">Taxa de conclusão</h2>
+            <div style="background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 1rem;">
+              ${getCompletionStats().map(stat => `
+                <div style="margin-bottom: 16px;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                    <span style="font-size: 13px; color: var(--color-text-secondary);">${stat.label}</span>
+                    <span style="font-size: 13px; font-weight: 500;">${stat.percentage}%</span>
+                  </div>
+                  <div style="background: var(--color-background-secondary); height: 8px; border-radius: 4px; overflow: hidden;">
+                    <div style="background: ${stat.color}; height: 100%; width: ${stat.percentage}%;"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        if (charts.revenue) charts.revenue.destroy();
+        if (charts.projectsCount) charts.projectsCount.destroy();
+
+        charts.revenue = new Chart(document.getElementById('revenueChart'), {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'Recebido',
+                data: Object.values(monthlyData).map(d => d.received),
+                borderColor: '#639922',
+                backgroundColor: 'rgba(99, 153, 34, 0.1)',
+                fill: true,
+                tension: 0.4
+              },
+              {
+                label: 'Total faturado',
+                data: Object.values(monthlyData).map(d => d.total),
+                borderColor: '#378ADD',
+                backgroundColor: 'rgba(55, 138, 221, 0.1)',
+                fill: true,
+                tension: 0.4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: true, position: 'top' },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    return `${context.dataset.label}: R$ ${context.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              y: { beginAtZero: true }
+            }
+          }
+        });
+
+        charts.projectsCount = new Chart(document.getElementById('projectsChart'), {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Projetos',
+              data: Object.values(monthlyData).map(d => d.count),
+              backgroundColor: '#BA7517',
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+          }
+        });
+      }, 100);
+    }
+
+    function getTopClients() {
+      const clientTotals = {};
+      projects.forEach(p => {
+        if (!clientTotals[p.clientName]) clientTotals[p.clientName] = 0;
+        clientTotals[p.clientName] += p.projectValue;
+      });
+      return Object.entries(clientTotals)
+        .map(([name, total]) => ({ name, total }))
+        .sort((a, b) => b.total - a.total)
+        .slice(0, 5);
+    }
+
+    function getCompletionStats() {
+      const total = projects.length;
+      if (total === 0) return [];
+      
+      const completed = projects.filter(p => getProjectStatus(p) === 'concluido').length;
+      const onTime = projects.filter(p => {
+        if (getProjectStatus(p) !== 'concluido') return false;
+        return true;
+      }).length;
+      const overdue = projects.filter(p => getProjectStatus(p) === 'atrasado').length;
+
+      return [
+        { label: 'Concluídos', percentage: Math.round((completed / total) * 100), color: 'var(--color-background-success)' },
+        { label: 'No prazo', percentage: Math.round((onTime / total) * 100), color: 'var(--color-background-info)' },
+        { label: 'Atrasados', percentage: Math.round((overdue / total) * 100), color: 'var(--color-background-danger)' }
+      ];
+    }
+
+    function renderAlerts() {
+      const alerts = getAlerts();
+      
+      document.getElementById('alertsTab').innerHTML = alerts.length === 0
+        ? '<p style="text-align: center; color: var(--color-text-secondary); padding: 2rem;">Nenhum alerta no momento 🎉</p>'
+        : alerts.map(alert => {
+            const typeColors = {
+              danger: { bg: 'var(--color-background-danger)', text: 'var(--color-text-danger)' },
+              warning: { bg: 'var(--color-background-warning)', text: 'var(--color-text-warning)' },
+              info: { bg: 'var(--color-background-info)', text: 'var(--color-text-info)' }
+            };
+            const colors = typeColors[alert.type];
+            
+            return `
+              <div style="background: ${colors.bg}; border-radius: var(--border-radius-lg); padding: 1rem; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 12px;">
+                  <div style="flex: 1; min-width: 200px;">
+                    <p style="font-weight: 500; margin: 0 0 4px; color: ${colors.text};">${alert.message}</p>
+                    <p style="font-size: 13px; margin: 0; color: ${colors.text}; opacity: 0.8;">${alert.project.clientName} - ${alert.project.projectName}</p>
+                  </div>
+                  <button onclick="handleAlertAction(${alert.project.id}, '${alert.action}')" style="padding: 6px 12px; font-size: 13px; white-space: nowrap;">${alert.action}</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+    }
+
+    function handleAlertAction(projectId, action) {
+      const project = projects.find(p => p.id === projectId);
+      if (!project) return;
+      
+      if (action === 'Ver projeto' || action === 'Revisar prazo') {
+        showProjectDetails(projectId);
+      } else if (action === 'Marcar como enviada') {
+        toggleInvoice(projectId);
+      } else if (action === 'Adicionar pagamento') {
+        addPayment(projectId);
+      }
+    }
+
+    function showNewProjectForm() {
+      document.getElementById('modalContent').innerHTML = `
+        <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1rem;">Novo projeto</h2>
+        <form id="projectForm" onsubmit="saveProject(event)">
+          <div style="display: grid; gap: 12px;">
+            <input type="text" id="clientName" placeholder="Nome do cliente" required>
+            <input type="text" id="projectName" placeholder="Descrição do trabalho" required>
+            
+            <select id="category" required>
+              <option value="">Selecione uma categoria</option>
+              ${categories.map(cat => `<option value="${cat}">${cat}</option>`).join('')}
+            </select>
+            
+            <input type="number" id="projectValue" placeholder="Valor do projeto (R$)" step="0.01" required>
+            
+            <div>
+              <label style="font-size: 14px; color: var(--color-text-secondary); display: block; margin-bottom: 4px;">Data de entrega</label>
+              <input type="date" id="deliveryDate" required>
+            </div>
+            
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+              <label style="font-size: 14px; color: var(--color-text-secondary);">Precisa de nota fiscal?</label>
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="radio" name="needsInvoice" value="sim" required> Sim
+              </label>
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="radio" name="needsInvoice" value="nao"> Não
+              </label>
+            </div>
+            
+            <textarea id="notes" placeholder="Observações (opcional)" style="min-height: 80px;"></textarea>
+          </div>
+          
+          <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 1rem;">
+            <button type="button" onclick="closeModal()" style="background: transparent;">Cancelar</button>
+            <button type="submit" style="background: var(--color-background-info); color: var(--color-text-info); border-color: var(--color-border-info);">Salvar projeto</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('modalOverlay').style.display = 'block';
+    }
+
+    function saveProject(event) {
+      event.preventDefault();
+      
+      const project = {
+        id: Date.now(),
+        clientName: document.getElementById('clientName').value,
+        projectName: document.getElementById('projectName').value,
+        category: document.getElementById('category').value,
+        projectValue: parseFloat(document.getElementById('projectValue').value),
+        deliveryDate: document.getElementById('deliveryDate').value,
+        needsInvoice: document.querySelector('input[name="needsInvoice"]:checked').value,
+        notes: document.getElementById('notes').value,
+        invoiceSent: false,
+        paymentReceived: 0,
+        payments: [],
+        completed: false,
+        createdAt: new Date().toISOString()
+      };
+
+      projects.push(project);
+      addActivity('create', project.id, `Projeto criado: ${project.projectName}`);
+      saveData();
+      closeModal();
+      render();
+    }
+
+    function editProject(id) {
+      const project = projects.find(p => p.id === id);
+      if (!project) return;
+
+      document.getElementById('modalContent').innerHTML = `
+        <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1rem;">Editar projeto</h2>
+        <form id="editForm" onsubmit="updateProject(event, ${id})">
+          <div style="display: grid; gap: 12px;">
+            <input type="text" id="editClientName" value="${project.clientName}" required>
+            <input type="text" id="editProjectName" value="${project.projectName}" required>
+            
+            <select id="editCategory" required>
+              ${categories.map(cat => `<option value="${cat}" ${project.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+            </select>
+            
+            <input type="number" id="editProjectValue" value="${project.projectValue}" step="0.01" required>
+            <input type="date" id="editDeliveryDate" value="${project.deliveryDate}" required>
+            
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+              <label style="font-size: 14px; color: var(--color-text-secondary);">Precisa de nota fiscal?</label>
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="radio" name="editNeedsInvoice" value="sim" ${project.needsInvoice === 'sim' ? 'checked' : ''} required> Sim
+              </label>
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="radio" name="editNeedsInvoice" value="nao" ${project.needsInvoice === 'nao' ? 'checked' : ''}> Não
+              </label>
+            </div>
+            
+            <textarea id="editNotes" placeholder="Observações (opcional)" style="min-height: 80px;">${project.notes || ''}</textarea>
+          </div>
+          
+          <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 1rem;">
+            <button type="button" onclick="closeModal()" style="background: transparent;">Cancelar</button>
+            <button type="submit" style="background: var(--color-background-info); color: var(--color-text-info); border-color: var(--color-border-info);">Salvar alterações</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('modalOverlay').style.display = 'block';
+    }
+
+    function updateProject(event, id) {
+      event.preventDefault();
+      
+      const project = projects.find(p => p.id === id);
+      project.clientName = document.getElementById('editClientName').value;
+      project.projectName = document.getElementById('editProjectName').value;
+      project.category = document.getElementById('editCategory').value;
+      project.projectValue = parseFloat(document.getElementById('editProjectValue').value);
+      project.deliveryDate = document.getElementById('editDeliveryDate').value;
+      project.needsInvoice = document.querySelector('input[name="editNeedsInvoice"]:checked').value;
+      project.notes = document.getElementById('editNotes').value;
+
+      addActivity('update', id, `Projeto atualizado: ${project.projectName}`);
+      saveData();
+      closeModal();
+      render();
+    }
+
+    function deleteProject(id) {
+      if (!confirm('Tem certeza que deseja excluir este projeto? Esta ação não pode ser desfeita.')) return;
+      
+      const project = projects.find(p => p.id === id);
+      addActivity('delete', id, `Projeto excluído: ${project.projectName} (${project.clientName})`);
+      projects = projects.filter(p => p.id !== id);
+      saveData();
+      render();
+    }
+
+    function toggleInvoice(id) {
+      const project = projects.find(p => p.id === id);
+      project.invoiceSent = !project.invoiceSent;
+      addActivity('invoice', id, project.invoiceSent ? 'Nota fiscal enviada' : 'Envio de nota fiscal desmarcado');
+      saveData();
+      render();
+    }
+
+    function addPayment(id) {
+      const project = projects.find(p => p.id === id);
+      const remaining = project.projectValue - project.paymentReceived;
+
+      document.getElementById('modalContent').innerHTML = `
+        <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 1rem;">Adicionar pagamento</h2>
+        <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem; margin-bottom: 1rem;">
+          <p style="font-size: 14px; margin: 0 0 4px; color: var(--color-text-secondary);">Projeto: ${project.projectName}</p>
+          <p style="font-size: 14px; margin: 0 0 4px;">Valor total: <strong>R$ ${project.projectValue.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</strong></p>
+          <p style="font-size: 14px; margin: 0 0 4px;">Já recebido: <strong>R$ ${project.paymentReceived.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</strong></p>
+          <p style="font-size: 14px; margin: 0; color: var(--color-text-warning);">A receber: <strong>R$ ${remaining.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</strong></p>
+        </div>
+        
+        <form id="paymentForm" onsubmit="savePayment(event, ${id})">
+          <div style="display: grid; gap: 12px;">
+            <input type="number" id="paymentAmount" placeholder="Valor recebido (R$)" step="0.01" max="${remaining}" required>
+            <input type="date" id="paymentDate" value="${new Date().toISOString().split('T')[0]}" required>
+            <textarea id="paymentNotes" placeholder="Observações sobre o pagamento (opcional)" style="min-height: 60px;"></textarea>
+          </div>
+          
+          <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 1rem;">
+            <button type="button" onclick="closeModal()" style="background: transparent;">Cancelar</button>
+            <button type="submit" style="background: var(--color-background-success); color: var(--color-text-success); border-color: var(--color-border-success);">Registrar pagamento</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('modalOverlay').style.display = 'block';
+    }
+
+    function savePayment(event, id) {
+      event.preventDefault();
+      
+      const project = projects.find(p => p.id === id);
+      const amount = parseFloat(document.getElementById('paymentAmount').value);
+      
+      const payment = {
+        id: Date.now(),
+        amount: amount,
+        date: document.getElementById('paymentDate').value,
+        notes: document.getElementById('paymentNotes').value,
+        timestamp: new Date().toISOString()
+      };
+
+      if (!project.payments) project.payments = [];
+      project.payments.push(payment);
+      project.paymentReceived = (project.paymentReceived || 0) + amount;
+
+      addActivity('payment', id, `Pagamento registrado: R$ ${amount.toFixed(2)}`);
+      saveData();
+      closeModal();
+      render();
+    }
+
+    function showProjectDetails(id) {
+      const project = projects.find(p => p.id === id);
+      if (!project) return;
+
+      const status = getProjectStatus(project);
+      const statusColors = {
+        andamento: { bg: 'var(--color-background-info)', text: 'var(--color-text-info)', label: 'Em andamento' },
+        concluido: { bg: 'var(--color-background-success)', text: 'var(--color-text-success)', label: 'Concluído' },
+        atrasado: { bg: 'var(--color-background-danger)', text: 'var(--color-text-danger)', label: 'Atrasado' },
+        aguardando: { bg: 'var(--color-background-warning)', text: 'var(--color-text-warning)', label: 'Aguardando pagamento' }
+      };
+      const statusStyle = statusColors[status];
+
+      const projectActivities = activities.filter(a => a.projectId === id);
+      const payments = project.payments || [];
+
+      document.getElementById('modalContent').innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 style="font-size: 18px; font-weight: 500; margin: 0 0 4px;">${project.clientName}</h2>
+            <p style="font-size: 14px; color: var(--color-text-secondary); margin: 0;">${project.projectName}</p>
+          </div>
+          <span style="background: ${statusStyle.bg}; color: ${statusStyle.text}; font-size: 12px; padding: 4px 8px; border-radius: var(--border-radius-md);">${statusStyle.label}</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 1rem;">
+          <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem;">
+            <p style="font-size: 12px; color: var(--color-text-secondary); margin: 0 0 4px;">Valor total</p>
+            <p style="font-size: 20px; font-weight: 500; margin: 0;">R$ ${project.projectValue.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
+          </div>
+          <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem;">
+            <p style="font-size: 12px; color: var(--color-text-secondary); margin: 0 0 4px;">Recebido</p>
+            <p style="font-size: 20px; font-weight: 500; margin: 0; color: var(--color-text-success);">R$ ${project.paymentReceived.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
+          </div>
+        </div>
+
+        ${project.notes ? `
+          <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem; margin-bottom: 1rem;">
+            <p style="font-size: 12px; color: var(--color-text-secondary); margin: 0 0 4px;">Observações</p>
+            <p style="font-size: 14px; margin: 0;">${project.notes}</p>
+          </div>
+        ` : ''}
+
+        ${payments.length > 0 ? `
+          <div style="margin-bottom: 1rem;">
+            <h3 style="font-size: 16px; font-weight: 500; margin: 0 0 8px;">Histórico de pagamentos</h3>
+            ${payments.slice().reverse().map(payment => `
+              <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 8px;">
+                  <span style="font-size: 15px; font-weight: 500; color: var(--color-text-success);">R$ ${payment.amount.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</span>
+                  <span style="font-size: 12px; color: var(--color-text-secondary);">${new Date(payment.date + 'T00:00:00').toLocaleDateString('pt-BR')}</span>
+                </div>
+                ${payment.notes ? `<p style="font-size: 13px; color: var(--color-text-secondary); margin: 0;">${payment.notes}</p>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${projectActivities.length > 0 ? `
+          <div>
+            <h3 style="font-size: 16px; font-weight: 500; margin: 0 0 8px;">Atividades</h3>
+            ${projectActivities.slice(-5).reverse().map(activity => {
+              const date = new Date(activity.timestamp);
+              return `
+                <div style="padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">
+                  <p style="font-size: 13px; margin: 0;">${activity.description}</p>
+                  <p style="font-size: 11px; color: var(--color-text-secondary); margin: 2px 0 0;">${date.toLocaleDateString('pt-BR')} às ${date.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 1rem; padding-top: 1rem; border-top: 0.5px solid var(--color-border-tertiary); flex-wrap: wrap;">
+          <button onclick="closeModal()" style="background: transparent;">Fechar</button>
+          <button onclick="closeModal(); editProject(${id})" style="padding: 6px 12px; font-size: 13px;">Editar projeto</button>
+        </div>
+      `;
+      document.getElementById('modalOverlay').style.display = 'block';
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').style.display = 'none';
+    }
+
+    function exportToExcel() {
+      let csv = 'Cliente,Projeto,Categoria,Valor,Recebido,Pendente,Data Entrega,NF,Status\n';
+      
+      projects.forEach(project => {
+        const pending = project.projectValue - project.paymentReceived;
+        const status = getProjectStatus(project);
+        const statusLabels = {
+          andamento: 'Em andamento',
+          concluido: 'Concluído',
+          atrasado: 'Atrasado',
+          aguardando: 'Aguardando pagamento'
+        };
+        
+        csv += `"${project.clientName}","${project.projectName}","${project.category}",${project.projectValue},${project.paymentReceived},${pending},"${new Date(project.deliveryDate + 'T00:00:00').toLocaleDateString('pt-BR')}","${project.needsInvoice === 'sim' ? (project.invoiceSent ? 'Enviada' : 'Pendente') : 'N/A'}","${statusLabels[status]}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `projetos_${new Date().toISOString().split('T')[0]}.csv`;
+      link.click();
+    }
+
+    function exportToPDF() {
+      const total = projects.reduce((sum, p) => sum + p.projectValue, 0);
+      const received = projects.reduce((sum, p) => sum + p.paymentReceived, 0);
+      const pending = total - received;
+
+      let html = `
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <style>
+            body { font-family: Arial, sans-serif; padding: 40px; }
+            h1 { font-size: 24px; margin-bottom: 10px; }
+            .summary { margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 8px; }
+            .summary-item { margin: 8px 0; }
+            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            th { background: #378ADD; color: white; padding: 10px; text-align: left; font-size: 12px; }
+            td { padding: 10px; border-bottom: 1px solid #ddd; font-size: 11px; }
+            .footer { margin-top: 30px; font-size: 10px; color: #666; }
+          </style>
+        </head>
+        <body>
+          <h1>Relatório de Projetos</h1>
+          <p>Gerado em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}</p>
+          
+          <div class="summary">
+            <div class="summary-item"><strong>Total em projetos:</strong> R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>
+            <div class="summary-item"><strong>Recebido:</strong> R$ ${received.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>
+            <div class="summary-item"><strong>A receber:</strong> R$ ${pending.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>
+            <div class="summary-item"><strong>Total de projetos:</strong> ${projects.length}</div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Projeto</th>
+                <th>Categoria</th>
+                <th>Valor</th>
+                <th>Recebido</th>
+                <th>Entrega</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${projects.map(project => {
+                const status = getProjectStatus(project);
+                const statusLabels = {
+                  andamento: 'Em andamento',
+                  concluido: 'Concluído',
+                  atrasado: 'Atrasado',
+                  aguardando: 'Aguardando pagamento'
+                };
+                return `
+                  <tr>
+                    <td>${project.clientName}</td>
+                    <td>${project.projectName}</td>
+                    <td>${project.category}</td>
+                    <td>R$ ${project.projectValue.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
+                    <td>R$ ${project.paymentReceived.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
+                    <td>${new Date(project.deliveryDate + 'T00:00:00').toLocaleDateString('pt-BR')}</td>
+                    <td>${statusLabels[status]}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+
+          <div class="footer">
+            <p>Relatório gerado automaticamente pelo Gerenciador de Projetos</p>
+          </div>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob([html], { type: 'text/html' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `relatorio_projetos_${new Date().toISOString().split('T')[0]}.html`;
+      link.click();
+      
+      alert('Arquivo HTML gerado! Abra-o no navegador e use Ctrl+P ou Cmd+P para salvar como PDF.');
+    }
+
+    function render() {
+      if (currentTab === 'dashboard') renderDashboard();
+      else if (currentTab === 'projects') renderProjects();
+      else if (currentTab === 'analytics') renderAnalytics();
+      else if (currentTab === 'alerts') renderAlerts();
+    }
+
+    window.addEventListener('load', loadData);
+  </script>
+</body>
+</html>
